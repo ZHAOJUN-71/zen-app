@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>静心禅院 - 演示原型</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.9.6/lottie.min.js"></script>
+    <style>
+        :root {
+            --wood-dark: #2D241E;
+            --gold: #D4AF37;
+            --paper: #F5F2E1;
+            --zen-green: #388E3C;
+        }
+        body { margin: 0; font-family: "Microsoft YaHei", serif; background: var(--wood-dark); color: white; overflow: hidden; }
+        
+        /* 底部导航栏 */
+        .nav-bar {
+            position: fixed; bottom: 0; width: 100%; height: 60px;
+            display: flex; background: #1a1512; border-top: 1px solid #444;
+        }
+        .nav-item {
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; font-size: 12px; cursor: pointer;
+        }
+        .nav-item.active { color: var(--gold); }
+
+        /* 页面容器 */
+        .page { display: none; height: calc(100vh - 60px); width: 100vw; position: relative; overflow-y: auto; }
+        .page.active { display: block; }
+
+        /* 大雄宝殿样式 */
+        #main-hall { background: radial-gradient(circle, #4a3b2f 0%, #1a1512 100%); text-align: center; }
+        .statue { margin-top: 50px; font-size: 80px; filter: drop-shadow(0 0 20px gold); }
+        .incense-container { position: absolute; bottom: 150px; left: 50%; transform: translateX(-50%); }
+        #smoke-lottie { width: 150px; height: 150px; opacity: 0; transition: opacity 0.5s; }
+        .action-btns { position: absolute; bottom: 80px; width: 100%; display: flex; justify-content: center; gap: 10px; }
+        button { padding: 10px 20px; border-radius: 20px; border: 1px solid var(--gold); background: transparent; color: var(--gold); cursor: pointer; }
+
+        /* 藏经楼样式 */
+        #library { background: #231d19; padding: 20px; }
+        .shelf-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .book { height: 120px; background: #5d4037; border-left: 5px solid #3e2723; padding: 10px; font-size: 14px; border-radius: 2px; }
+
+        /* 诵经堂样式 */
+        .audio-item { background: #3e2723; margin: 10px; padding: 15px; border-radius: 5px; display: flex; justify-content: space-between; }
+
+        /* 素斋阁样式 */
+        .dish-card { background: white; color: #333; margin: 15px; border-radius: 10px; overflow: hidden; }
+        .dish-info { padding: 15px; }
+    </style>
+</head>
+<body>
+
+    <div id="main-hall" class="page active">
+        <div class="statue">🙏</div>
+        <div style="color:var(--gold)">大势至菩萨尊像</div>
+        <div class="incense-container">
+            <div id="smoke-lottie"></div>
+            <div style="font-size: 30px;">鼎</div>
+        </div>
+        <div class="action-btns">
+            <button onclick="toggleIncense()">上香</button>
+            <button onclick="doKowtow()">礼拜</button>
+        </div>
+    </div>
+
+    <div id="library" class="page">
+        <input type="text" placeholder="搜索经书..." style="width:90%; padding:10px; background:#333; border:none; color:white;">
+        <div class="shelf-grid" id="book-shelf">
+            </div>
+    </div>
+
+    <div id="chanting" class="page">
+        <h3 style="text-align:center; color:var(--gold);">梵音绕梁</h3>
+        <div class="audio-item"><span>大悲咒</span><button>播放</button></div>
+        <div class="audio-item"><span>心经</span><button>播放</button></div>
+    </div>
+
+    <div id="kitchen" class="page">
+        <div class="dish-card">
+            <div style="height:150px; background:var(--zen-green);"></div>
+            <div class="dish-info">
+                <h4>罗汉斋</h4>
+                <p style="font-size:12px; color:#666;">清淡爽口，静心养性</p>
+                <button style="border-color:var(--zen-green); color:var(--zen-green);">查看菜谱</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-bar">
+        <div class="nav-item active" onclick="showPage('main-hall', this)">🏛️<span>大殿</span></div>
+        <div class="nav-item" onclick="showPage('library', this)">📚<span>藏经</span></div>
+        <div class="nav-item" onclick="showPage('chanting', this)">🎵<span>诵经</span></div>
+        <div class="nav-item" onclick="showPage('kitchen', this)">🥗<span>素斋</span></div>
+    </div>
+
+    <script>
+        // 页面切换逻辑
+        function showPage(pageId, el) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            el.classList.add('active');
+        }
+
+        // 大雄宝殿交互
+        let isIncenseLit = false;
+        function toggleIncense() {
+            isIncenseLit = !isIncenseLit;
+            document.getElementById('smoke-lottie').style.opacity = isIncenseLit ? "1" : "0";
+            alert(isIncenseLit ? "香火已点燃，愿以此功德，普及于一切。" : "香火已熄。");
+        }
+
+        function doKowtow() {
+            const statue = document.querySelector('.statue');
+            statue.style.transition = "transform 0.8s";
+            statue.style.transform = "translateY(50px) scale(0.9)";
+            setTimeout(() => {
+                statue.style.transform = "translateY(0) scale(1)";
+            }, 800);
+        }
+
+        // 初始化藏经楼书架 
+        const shelf = document.getElementById('book-shelf');
+        for(let i=1; i<=9; i++) {
+            shelf.innerHTML += `<div class="book">经书<br>第${i}卷</div>`;
+        }
+
+        // 加载烟雾动画 (使用公共 Lottie 资源)
+        lottie.loadAnimation({
+            container: document.getElementById('smoke-lottie'),
+            renderer: 'svg',
+            loop: true,
+            autoplay: true,
+            path: 'https://assets9.lottiefiles.com/packages/lf20_5n8y96.json' 
+        });
+    </script>
+</body>
+</html>
